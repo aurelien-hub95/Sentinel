@@ -40,4 +40,5 @@ Dans chacun des deux dossiers : `py -m unittest discover tests`
 
 - SENTINEL testé sur un journal fictif, seuils non calibrés.
 - Mistral répond en direct avec Ollama.
+- Assistant testé avec Mistral sur une seule alerte : sur deux essais avant correction, une heure fausse (20h10 au lieu de 02h10). Les faits critiques sont désormais affichés par le code.
 - Pas de surveillance en continu, pas de détection des attaques lentes ou réparties.
