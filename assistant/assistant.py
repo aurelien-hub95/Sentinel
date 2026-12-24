@@ -17,6 +17,8 @@ def lire_fiche(regle):
 def construire_prompt(alerte, texte):
     faits = {c: alerte[c] for c in
              ("regle", "ip", "debut", "fin", "echecs", "comptes", "score")}
+    if alerte["regle"] == "succes_apres_echecs" and alerte["score"] == 100:
+        faits["compte_reussi"] = "root (administrateur)"
     return ("Tu aides un administrateur. Explique cette alerte en français, en 5 phrases "
             "au plus, puis propose une vérification. Utilise uniquement les faits et la "
             "fiche. Si une information manque, dis-le.\n\n"
@@ -26,7 +28,7 @@ def construire_prompt(alerte, texte):
 def appeler_ollama(prompt, modele):
     corps = json.dumps({"model": modele, "prompt": prompt, "stream": False}).encode()
     requete = urllib.request.Request(URL_OLLAMA, corps, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(requete, timeout=120) as reponse:
+    with urllib.request.urlopen(requete, timeout=600) as reponse:
         return json.load(reponse)["response"]
 
 
@@ -55,6 +57,9 @@ def main():
     llm = None if args.sans_llm else (lambda prompt: appeler_ollama(prompt, args.modele))
     for a in lire_alertes(args.base, args.limite):
         print(f"\n=== [{a['score']}] {a['regle']} depuis {a['ip']} ===")
+        print(f"Faits : {a['echecs']} échecs, du {a['debut']} au {a['fin']}")
+        if a["regle"] == "succes_apres_echecs" and a["score"] == 100:
+            print("ATTENTION : connexion réussie sur root")
         try:
             print(expliquer(a, llm))
         except OSError as erreur:
